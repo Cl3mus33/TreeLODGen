@@ -106,6 +106,10 @@ Everything printed is also written to `TreeLODGen.log` next to the exe.
   cover most of the map, and in tests the object LOD meshes of Tamriel went from about 5 GB to
   over 8 GB with a dense tree mod and grass LOD, and the game no longer got past its loading
   screen. Use it only for light tree mods, and check that the game still loads.
+- **Detail.** Light, Balanced and Detailed set how many leaf cards and bark triangles are kept.
+  Ultra light goes further, for heavy tree mods or slower computers: on NotWL trees it keeps less
+  than half the leaf triangles of Light at LOD 4 (about 840 against 1830 on average), with slightly
+  thinner crowns. On the command line it is `--levels 0.15:0.7:150:800,0.06:0.6:60:350,0.03:0.5:30:150`.
 - **Far levels.** To stay light, the LOD 8 and LOD 16 crowns keep fewer leaf cards. The kept
   cards are enlarged to keep the crown's coverage, up to twice their size, so far crowns stay
   as airy as the real tree instead of turning into a few big solid cards.

@@ -11,6 +11,7 @@ sealed class MainForm : Form
 {
     static readonly (string name, string levels)[] Details =
     {
+        ("Ultra light  (thinner trees)", "0.15:0.7:150:800,0.06:0.6:60:350,0.03:0.5:30:150"),
         ("Light  (smaller LOD files)", "0.3:0.8:300:1800,0.1:0.7:100:700,0.04:0.6:40:300"),
         ("Balanced  (recommended)", "0.4:0.8:400:2500,0.15:0.7:150:1000,0.06:0.6:60:400"),
         ("Detailed  (heavier LOD files)", "0.55:0.85:600:3500,0.25:0.75:250:1500,0.1:0.65:100:700"),
@@ -62,7 +63,7 @@ sealed class MainForm : Form
         _detail.BackColor = Theme.Field;
         _detail.ForeColor = Theme.Text;
         _detail.Items.AddRange(Details.Select(d => (object)d.name).ToArray());
-        _detail.SelectedIndex = 1;
+        _detail.SelectedIndex = 2;
         Add(_detail, 24, 302, 230);
         Add(_all, 280, 284);
 
@@ -104,7 +105,7 @@ sealed class MainForm : Form
             if (File.Exists(Path.Combine(saved.Data, "Skyrim.esm"))) _data.Text = saved.Data;
             if (saved.Output != "") { _output.Text = saved.Output; _outputNote.Text = "As at your last run."; }
             if (saved.DynDOLOD == "" || Directory.Exists(Path.Combine(saved.DynDOLOD, "Edit Scripts", "DynDOLOD"))) _dyndolod.Text = saved.DynDOLOD;
-            _detail.SelectedIndex = Math.Clamp(saved.Detail, 0, Details.Length - 1);
+            _detail.SelectedIndex = (Math.Clamp(saved.Detail, 0, Details.Length - 1) + 1) % Details.Length; // see SaveSettings
             _all.Checked = saved.All;
             _choices = new Dictionary<string, string>(saved.Choices ?? new(), StringComparer.OrdinalIgnoreCase);
         }
@@ -232,7 +233,8 @@ sealed class MainForm : Form
         UpdateChoose();
     }
 
-    void SaveSettings() => Settings.Save(_modsFolder, new Settings.Entry { Data = _data.Text, Output = _output.Text, DynDOLOD = _dyndolod.Text.Trim(), Detail = _detail.SelectedIndex, All = _all.Checked, Choices = _choices });
+    // Ultra light came after the other three: it is saved as 3 so that older settings keep their meaning.
+    void SaveSettings() => Settings.Save(_modsFolder, new Settings.Entry { Data = _data.Text, Output = _output.Text, DynDOLOD = _dyndolod.Text.Trim(), Detail = (_detail.SelectedIndex + Details.Length - 1) % Details.Length, All = _all.Checked, Choices = _choices });
 
     // The tree list comes from the report of the last generation in the output folder.
     void UpdateChoose() => _choose.Enabled = !_cancel.Enabled && File.Exists(Path.Combine(_output.Text, "TreeLODGen_report.csv"));
